@@ -1,0 +1,86 @@
+﻿@page "/"
+@using ZXingBlazor.Components
+@rendermode InteractiveServer
+
+<PageTitle>Scanner de Receitas</PageTitle>
+
+<style>
+    /* Mobile-first styling wrapper */
+    .app-container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8f9fa;
+        min-height: 100vh;
+    }
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e50;
+    }
+    .scanner-card {
+        background: white;
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    /* Makes the video feed fit nicely with rounded corners */
+    .scanner-card video {
+        border-radius: 10px !important;
+    }
+    .result-card {
+        background: #d1e7dd;
+        color: #0f5132;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        animation: slideUp 0.4s ease-out;
+    }
+    @@keyframes slideUp { 
+        from { opacity: 0; transform: translateY(20px); } 
+        to { opacity: 1; transform: translateY(0); } 
+    }
+</style>
+
+<div class="app-container">
+    <div class="header">
+        <h2>💊 Farmácia Scanner</h2>
+        <p style="color: #6c757d;">Aponte a câmera para o QR Code da receita</p>
+    </div>
+
+    <div class="scanner-card">
+        <BarcodeReader 
+            ScanResult="OnCodeScanned" 
+            ScanBtnTitle="Ler QR Code"
+            ResetBtnTitle="Reiniciar"
+            CloseBtnTitle="Fechar"
+            SelectDeviceBtnTitle="Escolher Câmera" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(decodedText))
+    {
+        <div class="result-card">
+            <h4 style="margin-top: 0;">✅ Código Detetado!</h4>
+            <p style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0; word-break: break-all;">
+                @decodedText
+            </p>
+        </div>
+    }
+</div>
+
+@code {
+    private string decodedText = "";
+
+    private void OnCodeScanned(string result)
+    {
+        // Add a tiny bit of logic to only update if it found something
+        if (!string.IsNullOrWhiteSpace(result))
+        {
+            decodedText = result;
+            StateHasChanged();
+        }
+    }
+}
